@@ -19,7 +19,7 @@ Features:
 Usage:
     python idaho/pick3/pick3_llm_ticket_model.py --draw Night --tickets 5
     python idaho/pick3/pick3_llm_ticket_model.py --remote-model remote://lottery-ai/base-pick3 --epochs 10
-    python idaho/pick3/pick3_llm_ticket_model.py --csv idaho/pick3/data/idaho_pick3_history.csv --tickets 10 --ticket-type any
+    python idaho/pick3/pick3_llm_ticket_model.py --csv idaho/pick3/data/idaho_pick3_last_picks.jsonl --tickets 10 --ticket-type any
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ except ImportError as exc:
 DrawType = Literal["Day", "Night", "Both", "both", "Combo", "combo", "Combined", "combined"]
 TicketType = Literal["exact", "any", "straight_any", "6-way", "3-way"]
 
-DEFAULT_CSV_PATH = "idaho/pick3/data/idaho_pick3_history.csv"
+DEFAULT_CSV_PATH = "idaho/pick3/data/idaho_pick3_last_picks.jsonl"
 DEFAULT_MODEL_DIR = "models/pick3_llm_model"
 DEFAULT_REMOTE_MODEL = "remote://lottery-ai/pick3-transformer-base"
 
@@ -1437,7 +1437,7 @@ class OMLXPick3Client:
         self.max_history = max_history
         self.frequency_penalty = frequency_penalty
         self.presence_penalty = presence_penalty
-        self.stop_sequences = stop_sequences if stop_sequences is not None else ["<EOS>", "[EOS]"]
+        self.stop_sequences = stop_sequences if stop_sequences is not None else ["<EOS>", "[EOS]", "<SEP>"]
 
     def sliding_window_messages(
         self,
@@ -1482,7 +1482,7 @@ class OMLXPick3Client:
         # Reset generation parameters to defaults
         self.frequency_penalty = 0.5
         self.presence_penalty = 0.5
-        self.stop_sequences = ["<EOS>", "[EOS]"]
+        self.stop_sequences = ["<EOS>", "[EOS]", "<SEP>"]
 
     def extract_delta_content(self, chunk: Any) -> str:
         """
@@ -1620,7 +1620,7 @@ class OMLXPick3Client:
         self,
         draw_type: str = "Night",
         temperature: float = 0.8,
-        max_tokens: int = 16,
+        max_tokens: int = 4,
         history_summary: Optional[str] = None,
         history_records: Optional[Sequence[Dict[str, Any]]] = None,
         max_context_tokens: Optional[int] = None,
@@ -1699,7 +1699,7 @@ class OMLXPick3Client:
         self,
         draw_type: str = "Night",
         temperature: float = 0.8,
-        max_tokens: int = 16,
+        max_tokens: int = 4,
         history_summary: Optional[str] = None,
         history_records: Optional[Sequence[Dict[str, Any]]] = None,
         max_context_tokens: Optional[int] = None,
@@ -1739,7 +1739,7 @@ class OMLXPick3Client:
         self,
         draw_type: str = "Night",
         temperature: float = 0.8,
-        max_tokens: int = 16,
+        max_tokens: int = 4,
         use_chat: bool = True,
         history_summary: Optional[str] = None,
         history_records: Optional[Sequence[Dict[str, Any]]] = None,
@@ -1835,22 +1835,34 @@ def normalize_draw(value: str) -> str:
 
 
 def load_pick3_history(csv_path: Union[str, Path]) -> pd.DataFrame:
-    """Loads and standardizes the Idaho Pick 3 history CSV."""
+    """Loads and standardizes Idaho Pick 3 history from a JSONL or CSV file."""
     path = Path(csv_path)
     if not path.exists():
         # Check relative to script dir or project root
         script_dir = Path(__file__).resolve().parent
-        alt_path = script_dir / "data" / "idaho_pick3_history.csv"
+        alt_path = script_dir / "data" / path.name
         if alt_path.exists():
             path = alt_path
         else:
-            raise FileNotFoundError(f"Pick 3 CSV file not found at '{path}' or '{alt_path}'")
+            raise FileNotFoundError(f"Pick 3 history file not found at '{csv_path}' or '{alt_path}'")
 
-    df = pd.read_csv(path)
+    if path.suffix.lower() == ".jsonl":
+        with path.open("r", encoding="utf-8") as jsonl_file:
+            rows = [json.loads(line) for line in jsonl_file if line.strip()]
+        df = pd.DataFrame(rows).rename(columns={
+            "date": "Date",
+            "draw": "Draw",
+            "num1": "Num1",
+            "num2": "Num2",
+            "num3": "Num3",
+        })
+    else:
+        df = pd.read_csv(path)
+
     required = {"Date", "Draw", "Num1", "Num2", "Num3"}
     missing = required.difference(df.columns)
     if missing:
-        raise ValueError(f"CSV missing required columns: {sorted(missing)}")
+        raise ValueError(f"History file missing required columns: {sorted(missing)}")
 
     df = df.copy()
     df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
@@ -2354,7 +2366,7 @@ def main():
         "--csv",
         type=str,
         default=DEFAULT_CSV_PATH,
-        help=f"Path to Idaho Pick 3 history CSV (default: {DEFAULT_CSV_PATH})",
+        help=f"Path to Idaho Pick 3 history file, JSONL or CSV (default: {DEFAULT_CSV_PATH})",
     )
     parser.add_argument(
         "--remote-model",

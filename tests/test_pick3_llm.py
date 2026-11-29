@@ -234,6 +234,21 @@ class TestPick3LLM(unittest.TestCase):
         collapsed = "3866. Day draw: 1 1 5."
         self.assertEqual(self.tokenizer.decode_all_draw_digits(collapsed), [(1, 1, 5)])
 
+    def test_load_pick3_history_accepts_jsonl(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "picks.jsonl"
+            path.write_text(
+                '{"date": "2026-11-27", "draw": "Day", "num1": 1, "num2": 2, "num3": 3}\n'
+                '\n'
+                '{"date": "2026-11-28", "draw": "Night", "num1": 4, "num2": 5, "num3": 6}\n',
+                encoding="utf-8",
+            )
+            df = load_pick3_history(path)
+        self.assertEqual(len(df), 2)
+        self.assertEqual(list(df["Draw"]), ["Day", "Night"])
+        self.assertEqual(list(df["Num1"]), [1, 4])
+        self.assertEqual(list(df["Num3"]), [3, 6])
+
     def test_decode_hides_malformed_groups_when_no_valid_draw(self):
         raw_text = "3866. Night draw: 3865."
         resp = self.tokenizer.decode_response(raw_text, draw_type="Night")
@@ -639,7 +654,7 @@ class TestPick3LLM(unittest.TestCase):
         client = OMLXPick3Client()
         self.assertEqual(client.frequency_penalty, 0.5)
         self.assertEqual(client.presence_penalty, 0.5)
-        self.assertEqual(client.stop_sequences, ["<EOS>", "[EOS]"])
+        self.assertEqual(client.stop_sequences, ["<EOS>", "[EOS]", "<SEP>"])
 
     def test_client_custom_penalty_values(self):
         """Client accepts custom penalty and stop sequence values."""
@@ -653,6 +668,36 @@ class TestPick3LLM(unittest.TestCase):
         self.assertEqual(client.frequency_penalty, 1.0)
         self.assertEqual(client.presence_penalty, 0.5)
         self.assertEqual(client.stop_sequences, ["<EOS>", "STOP"])
+
+    def test_client_request_constrains_server_to_one_draw(self):
+        """Default requests cap generation at three digits plus the draw separator."""
+        import json
+        from unittest.mock import patch
+        from idaho.pick3.pick3_llm_ticket_model import OMLXPick3Client
+
+        client = OMLXPick3Client()
+        captured = {}
+
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return json.dumps({"choices": [{"message": {"content": "1 2 3<SEP>"}}]}).encode("utf-8")
+
+        def fake_urlopen(req, timeout=None):
+            captured["payload"] = json.loads(req.data.decode("utf-8"))
+            return FakeResponse()
+
+        with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            result = client.predict(draw_type="Day")
+
+        self.assertEqual(captured["payload"]["max_tokens"], 4)
+        self.assertIn("<SEP>", captured["payload"]["stop"])
+        self.assertEqual(result["primary"], "The next winning Pick 3 numbers are 1 2 3.")
 
     def test_client_stream_chat_stops_at_max_tokens(self):
         """stream_chat stops reading at max_tokens even if the server keeps streaming."""
@@ -710,7 +755,7 @@ class TestPick3LLM(unittest.TestCase):
         client.reset_session()
         self.assertEqual(client.frequency_penalty, 0.5)
         self.assertEqual(client.presence_penalty, 0.5)
-        self.assertEqual(client.stop_sequences, ["<EOS>", "[EOS]"])
+        self.assertEqual(client.stop_sequences, ["<EOS>", "[EOS]", "<SEP>"])
 
     def test_model_generate_with_frequency_penalty(self):
         """Pick3LLM generation applies frequency penalty to reduce repetition."""

@@ -40,13 +40,17 @@ Key capabilities include:
 │   │   ├── pick3_hf_model.py                # Hugging Face Hub & PyTorch/Transformers bridge
 │   │   ├── upload_to_hf_hub.py              # Checkpoint packaging & Hugging Face Hub uploader
 │   │   ├── pick3_mlx_ticket_model.py        # MLX ticket model (Exact, 6-way, 3-way, Combo)
-│   │   ├── pick3_llm_ticket_model.py        # Autoregressive Transformer LLM & fine-tuning
+│   │   ├── next_winners.py                  # Unified CLI for Idaho Cash, Pick 3, and Pick 4
+│   │   ├── pick3_llm_ticket_model.py        # Autoregressive Transformer LLM & fine-tuning (JSONL or CSV input)
+│   │   ├── train_casual_llm.py              # Casual-text fine-tuning for pick3_llm_casual
 │   │   ├── pick3_mlx_model.py               # MLX neural network probability model
 │   │   ├── pick3_mlx_model_with_top.py      # MLX model with top candidate filtering
 │   │   ├── consective_numbers_mlx.py        # Consecutive patterns & number counts
 │   │   ├── pick3_csv_web_service.py         # FastAPI REST service
 │   │   ├── scheduler.py                     # Daily scraping job scheduler
 │   │   ├── models/                          # Saved local Pick 3 LLM weights
+│   │   │   ├── pick3_llm_model/             # Base Pick 3 LLM (digit and draw vocabulary)
+│   │   │   └── pick3_llm_casual/            # Casual-text model trained from DailyDialog
 │   │   └── data/
 │   │       ├── idaho_pick3_history.csv
 │   │       ├── idaho_pick3_last_picks.jsonl
@@ -105,11 +109,13 @@ Key capabilities include:
 │       └── model.safetensors
 ├── tests/                                   # Automated unit and integration test suite
 │   ├── test_pick3_llm.py
+│   ├── test_pick3_casual_llm.py
+│   ├── test_pick3_hf_model.py
+│   ├── test_pick3_process.py
 │   ├── test_millionaire_life_llm.py
 │   ├── test_generate_next_millionaire_life_mlx.py
 │   ├── test_millionaire_patterns_mlx.py
 │   └── test_predict_millionaire_match_mlx.py
-├── next_winners.py                          # Unified multi-game winner generator CLI
 ├── main.py
 ├── LICENSE
 └── README.md
@@ -233,8 +239,9 @@ Instantiate a Transformer Language Model, fine-tune autoregressively on Pick 3 d
 
 ```bash
 # Combine Day and Night draws to predict next winning tickets (default: --draw combo)
+# Default input is idaho/pick3/data/idaho_pick3_last_picks.jsonl; --csv also accepts a CSV history file
 python idaho/pick3/pick3_llm_ticket_model.py \
-    --csv idaho/pick3/data/idaho_pick3_history.csv \
+    --csv idaho/pick3/data/idaho_pick3_last_picks.jsonl \
     --draw combo \
     --tickets 5 \
     --epochs 8
@@ -255,6 +262,28 @@ python idaho/pick3/pick3_llm_ticket_model.py \
     --tickets 10 \
     --output idaho/pick3/data/pick3_llm_predictions.csv
 ```
+
+### Casual-Text Pick 3 Model (`pick3_llm_casual`)
+
+`train_casual_llm.py` extends the base `pick3_llm_model` with a WordPiece vocabulary and ASCII fallback. It keeps the 75 Pick 3 token IDs and fine-tunes on dialog data (DailyDialog Parquet or JSONL files with a `dialog` list per row). The base weights always load from `idaho/pick3/models/pick3_llm_model/`.
+
+```bash
+# Train into a new folder so the bundled pick3_llm_casual model is not overwritten
+.venv/bin/python3 idaho/pick3/train_casual_llm.py \
+    --train-file data/dailydialog/train-0000.parquet \
+    --valid-file data/dailydialog/validation-0000.parquet \
+    --output-dir idaho/pick3/models/pick3_llm_casual_run1 \
+    --epochs 3 \
+    --batch-size 32 \
+    --block-size 128 \
+    --lr 1e-3 \
+    --seed 1234
+```
+
+* `--output-dir` defaults to `idaho/pick3/models/pick3_llm_casual`, which overwrites the bundled model. Use a new folder for experiments.
+* Parquet input needs `pandas` and `pyarrow` in the virtual environment.
+* The script prints the vocabulary and window counts, the validation loss per epoch, the save location, and sample replies. Redirect output with `| tee train_casual.log` to keep a log.
+* Replies from this checkpoint are still low quality. See the model card in `idaho/pick3/models/pick3_llm_casual/README.md`.
 
 ### Pick 3 Sequence Analyzer (Gradio)
 
