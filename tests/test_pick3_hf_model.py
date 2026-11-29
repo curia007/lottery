@@ -47,31 +47,25 @@ class TestPick3HFModel(unittest.TestCase):
         self.assertEqual(data["hidden_size"], 32)
         self.assertEqual(data["num_attention_heads"], 2)
         self.assertEqual(data["num_hidden_layers"], 2)
-        # Check standard HF gpt2 fields
-        self.assertEqual(data["n_positions"], 64)
-        self.assertEqual(data["n_ctx"], 64)
-        self.assertEqual(data["n_embd"], 32)
-        self.assertEqual(data["n_head"], 2)
-        self.assertEqual(data["n_layer"], 2)
-        self.assertEqual(data["n_inner"], 128)
+        self.assertEqual(data["max_position_embeddings"], 64)
+        self.assertEqual(data["intermediate_size"], 128)
         self.assertEqual(data["activation_function"], "gelu")
         self.assertEqual(data["layer_norm_epsilon"], 1e-5)
         self.assertEqual(data["initializer_range"], 0.02)
         self.assertTrue(data["scale_attn_weights"])
         self.assertTrue(data["use_cache"])
-        # Check MLX compatibility aliases
-        self.assertEqual(data["max_seq_len"], 64)
-        self.assertEqual(data["mlp_ratio"], 4)
+        self.assertEqual(data["architectures"], ["GPT2LMHeadModel"])
 
-        # Test id2label and label2id serialization
-        self.assertIn("id2label", data)
-        self.assertIn("label2id", data)
-        self.assertEqual(data["id2label"]["0"], "0")
-        self.assertEqual(data["id2label"]["1"], "1")
-        self.assertEqual(data["id2label"]["10"], "<PAD>")
-        self.assertEqual(data["id2label"]["16"], "<PRED>")
-        self.assertEqual(data["label2id"]["0"], 0)
-        self.assertEqual(data["label2id"]["<PRED>"], 16)
+        # Size keys required by the MLX ModelArgs loader are serialized
+        self.assertEqual(data["n_ctx"], 64)
+        self.assertEqual(data["n_positions"], 64)
+        self.assertEqual(data["n_embd"], 32)
+        self.assertEqual(data["n_head"], 2)
+        self.assertEqual(data["n_layer"], 2)
+
+        # Label maps, custom auto_map, and other duplicate aliases are not serialized
+        for key in ("n_inner", "max_seq_len", "mlp_ratio", "id2label", "label2id", "auto_map"):
+            self.assertNotIn(key, data)
 
         # Roundtrip from dict
         loaded = Pick3HFConfig.from_dict(data)

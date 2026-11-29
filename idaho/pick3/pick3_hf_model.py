@@ -121,14 +121,8 @@ class Pick3HFConfig:
     eos_token_id: int = 12
     id2label: Dict[int, str] = field(default_factory=lambda: dict(DEFAULT_ID2LABEL))
     label2id: Dict[str, int] = field(default_factory=lambda: dict(DEFAULT_LABEL2ID))
-    architectures: List[str] = field(default_factory=lambda: ["GPT2LMHeadModel", "Pick3ForCausalLM"])
+    architectures: List[str] = field(default_factory=lambda: ["GPT2LMHeadModel"])
     transformers_version: str = "4.45.0"
-    auto_map: Dict[str, str] = field(
-        default_factory=lambda: {
-            "AutoConfig": "pick3_hf_model.Pick3HFConfig",
-            "AutoModelForCausalLM": "pick3_hf_model.Pick3ForCausalLM",
-        }
-    )
 
     @classmethod
     def register_for_auto_class(cls, auto_class: str = "AutoConfig") -> None:
@@ -178,7 +172,6 @@ class Pick3HFConfig:
         data["n_embd"] = self.hidden_size
         data["n_layer"] = self.num_hidden_layers
         data["n_head"] = self.num_attention_heads
-        data["n_inner"] = self.intermediate_size
         data["activation_function"] = "gelu"
         data["layer_norm_epsilon"] = self.layer_norm_epsilon
         data["initializer_range"] = self.initializer_range
@@ -187,16 +180,8 @@ class Pick3HFConfig:
         data["attn_pdrop"] = self.attn_pdrop
         data["scale_attn_weights"] = self.scale_attn_weights
         data["use_cache"] = self.use_cache
-        data["id2label"] = {str(k): str(v) for k, v in self.id2label.items()}
-        data["label2id"] = {str(k): int(v) for k, v in self.label2id.items()}
-        # Cross-framework and MLX naming aliases
-        data["max_seq_len"] = self.max_position_embeddings
-        data["max_position_embeddings"] = self.max_position_embeddings
-        data["hidden_size"] = self.hidden_size
-        data["num_attention_heads"] = self.num_attention_heads
-        data["num_hidden_layers"] = self.num_hidden_layers
-        data["intermediate_size"] = self.intermediate_size
-        data["mlp_ratio"] = self.mlp_ratio
+        for key in ("id2label", "label2id", "auto_map"):
+            data.pop(key, None)
         return data
 
     @classmethod

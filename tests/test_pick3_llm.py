@@ -632,6 +632,51 @@ class TestPick3LLM(unittest.TestCase):
         self.assertEqual(client.presence_penalty, 0.5)
         self.assertEqual(client.stop_sequences, ["<EOS>", "STOP"])
 
+    def test_client_stream_chat_stops_at_max_tokens(self):
+        """stream_chat stops reading at max_tokens even if the server keeps streaming."""
+        from unittest.mock import patch
+        from idaho.pick3.pick3_llm_ticket_model import OMLXPick3Client
+
+        client = OMLXPick3Client()
+        endless = [
+            f'data: {{"choices": [{{"delta": {{"content": "1"}}}}]}}\n'.encode("utf-8")
+            for _ in range(1000)
+        ]
+
+        class FakeResponse(list):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        with patch("urllib.request.urlopen", return_value=FakeResponse(endless)):
+            deltas = list(client.stream_chat(draw_type="Night", max_tokens=5))
+        self.assertEqual(len(deltas), 5)
+
+    def test_client_stream_chat_stops_at_stop_sequence(self):
+        """stream_chat stops reading once a configured stop sequence appears in the output."""
+        from unittest.mock import patch
+        from idaho.pick3.pick3_llm_ticket_model import OMLXPick3Client
+
+        client = OMLXPick3Client()
+        chunks = ["1", "2", "<EOS>", "9", "9", "9"]
+        lines = [
+            f'data: {{"choices": [{{"delta": {{"content": "{c}"}}}}]}}\n'.encode("utf-8")
+            for c in chunks
+        ]
+
+        class FakeResponse(list):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        with patch("urllib.request.urlopen", return_value=FakeResponse(lines)):
+            deltas = list(client.stream_chat(draw_type="Night", max_tokens=100))
+        self.assertEqual("".join(deltas), "12<EOS>")
+
     def test_client_reset_session(self):
         """reset_session resets generation parameters to defaults."""
         from idaho.pick3.pick3_llm_ticket_model import OMLXPick3Client

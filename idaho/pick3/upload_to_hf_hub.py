@@ -193,14 +193,12 @@ def ensure_hf_assets(
             "n_positions": config_data.get("n_positions", config_data.get("max_position_embeddings", 128)),
             "n_ctx": config_data.get("n_ctx", config_data.get("max_position_embeddings", 128)),
             "max_position_embeddings": config_data.get("max_position_embeddings", 128),
-            "max_seq_len": config_data.get("max_seq_len", 128),
             "n_embd": config_data.get("n_embd", config_data.get("hidden_size", 64)),
-            "hidden_size": config_data.get("hidden_size", 64),
             "n_head": config_data.get("n_head", config_data.get("num_attention_heads", 4)),
-            "num_attention_heads": config_data.get("num_attention_heads", 4),
             "n_layer": config_data.get("n_layer", config_data.get("num_hidden_layers", 3)),
+            "hidden_size": config_data.get("hidden_size", 64),
+            "num_attention_heads": config_data.get("num_attention_heads", 4),
             "num_hidden_layers": config_data.get("num_hidden_layers", 3),
-            "n_inner": config_data.get("n_inner", config_data.get("intermediate_size", 256)),
             "intermediate_size": config_data.get("intermediate_size", 256),
             "activation_function": "gelu",
             "layer_norm_epsilon": config_data.get("layer_norm_epsilon", 1e-5),
@@ -214,7 +212,7 @@ def ensure_hf_assets(
             "pad_token_id": config_data.get("pad_token_id", 10),
             "bos_token_id": config_data.get("bos_token_id", 11),
             "eos_token_id": config_data.get("eos_token_id", 12),
-            "architectures": ["GPT2LMHeadModel", "Pick3ForCausalLM"],
+            "architectures": ["GPT2LMHeadModel"],
         }
         with config_path.open("w", encoding="utf-8") as f:
             json.dump(default_cfg, f, indent=2)

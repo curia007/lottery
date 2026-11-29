@@ -1653,6 +1653,8 @@ class OMLXPick3Client:
             headers=headers,
             method="POST",
         )
+        emitted_deltas = 0
+        accumulated = ""
         with urllib.request.urlopen(req, timeout=self.timeout) as resp:
             for line in resp:
                 line_str = line.decode("utf-8").strip()
@@ -1666,7 +1668,14 @@ class OMLXPick3Client:
                         chunk = json.loads(data_json)
                         delta_text = self.extract_delta_content(chunk)
                         if delta_text:
+                            emitted_deltas += 1
+                            accumulated += delta_text
                             yield delta_text
+                            # Client-side guards: the server may ignore max_tokens or stop sequences
+                            if emitted_deltas >= max_tokens:
+                                break
+                            if any(s and s in accumulated for s in stops):
+                                break
                     except json.JSONDecodeError:
                         continue
 

@@ -1,0 +1,1 @@
+{{ '<BOS>' }}{% for message in messages %}{% set content = (message['content'] if message['content'] is not none else '') | trim %}{% if content %}{{ content ~ ' <SEP>' }}{% endif %}{% endfor %}
