@@ -221,6 +221,28 @@ class TestPick3LLM(unittest.TestCase):
         loc_decoded = self.tokenizer.decode(raw_token_list, localize=True, draw_type="Night")
         self.assertEqual(loc_decoded, "The next winning Pick 3 numbers are 6 5 2.")
 
+    def test_decode_skips_malformed_four_digit_group(self):
+        raw_text = "3 8 6 6. Day draw: 1 1 5. Night draw: 5 2 8. Day draw: 5 8 8. Prediction: Day draw: 1 0 2"
+        triplets = self.tokenizer.decode_all_draw_digits(raw_text)
+        self.assertEqual(triplets, [(1, 1, 5), (5, 2, 8), (5, 8, 8), (1, 0, 2)])
+
+        resp = self.tokenizer.decode_response(raw_text, draw_type="Day")
+        self.assertEqual(resp["primary"], "The next winning Pick 3 numbers are 1 1 5.")
+        self.assertNotIn("6 1 1", resp["alternatives"])
+        self.assertNotIn("3 8 6", resp["alternatives"])
+
+        collapsed = "3866. Day draw: 1 1 5."
+        self.assertEqual(self.tokenizer.decode_all_draw_digits(collapsed), [(1, 1, 5)])
+
+    def test_decode_hides_malformed_groups_when_no_valid_draw(self):
+        raw_text = "3866. Night draw: 3865."
+        resp = self.tokenizer.decode_response(raw_text, draw_type="Night")
+        self.assertEqual(resp["primary"], "No valid 3-digit Pick 3 draw was found in the model output.")
+        self.assertEqual(resp["narrative"], resp["primary"])
+        for field in resp.values():
+            self.assertNotIn("3866", field)
+            self.assertNotIn("3865", field)
+
     def test_omlx_pick3_client_verification(self):
         from idaho.pick3.pick3_llm_ticket_model import OMLXPick3Client
 

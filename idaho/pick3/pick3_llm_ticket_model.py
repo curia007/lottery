@@ -30,6 +30,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -486,45 +487,60 @@ class Pick3Tokenizer:
         tokens.extend([self.pred_id, target_tag])
         return tokens
 
-    def _extract_digits_from_input(self, token_ids: Any) -> List[int]:
-        """Extracts a flat list of integer digits 0-9 from lists, strings, tensors, or arrays."""
+    def _extract_digit_runs(self, token_ids: Any) -> List[Tuple[List[int], bool]]:
+        """Splits input into runs of digits as (digits, is_open). Words, tags, and punctuation close a run; an open run reaches the end of the input."""
         if token_ids is None:
             return []
         if isinstance(token_ids, str):
-            return [int(c) for c in token_ids if c.isdigit()]
+            runs: List[Tuple[List[int], bool]] = []
+            for match in re.finditer(r"[0-9]+(?:\s+[0-9]+)*", token_ids):
+                digits = [int(c) for c in match.group(0) if c.isdigit()]
+                is_open = token_ids[match.end():].strip() == ""
+                runs.append((digits, is_open))
+            return runs
         if hasattr(token_ids, "tolist"):
             token_ids = token_ids.tolist()
         if isinstance(token_ids, (int, np.integer)):
-            if 0 <= int(token_ids) <= 9:
-                return [int(token_ids)]
+            return [[int(token_ids)]] if 0 <= int(token_ids) <= 9 else []
+        if not isinstance(token_ids, (list, tuple)):
             return []
 
-        digits: List[int] = []
-        if isinstance(token_ids, (list, tuple)):
-            for item in token_ids:
-                if isinstance(item, (int, np.integer)) and 0 <= int(item) <= 9:
-                    digits.append(int(item))
-                elif isinstance(item, str) and item.isdigit() and len(item) == 1:
-                    digits.append(int(item))
-                elif isinstance(item, (list, tuple, np.ndarray)) or hasattr(item, "tolist"):
-                    digits.extend(self._extract_digits_from_input(item))
-                elif isinstance(item, str):
-                    digits.extend([int(c) for c in item if c.isdigit()])
-        return digits
+        runs = []
+        current: List[int] = []
+        for item in token_ids:
+            if isinstance(item, (int, np.integer)) and 0 <= int(item) <= 9:
+                current.append(int(item))
+                continue
+            if isinstance(item, str) and len(item) == 1 and item.isdigit():
+                current.append(int(item))
+                continue
+            if current:
+                runs.append((current, False))
+                current = []
+            if isinstance(item, (list, tuple, np.ndarray, str)) or hasattr(item, "tolist"):
+                runs.extend((digits, False) for digits, _ in self._extract_digit_runs(item))
+        if current:
+            runs.append((current, True))
+        return runs
+
+    def _extract_digits_from_input(self, token_ids: Any) -> List[int]:
+        """Extracts a flat list of integer digits 0-9 from lists, strings, tensors, or arrays."""
+        return [digit for run, _ in self._extract_digit_runs(token_ids) for digit in run]
 
     def decode_draw_digits(self, token_ids: Any) -> Optional[Tuple[int, int, int]]:
-        """Extracts the first 3 consecutive numeric digit tokens from a sequence or string."""
-        digits = self._extract_digits_from_input(token_ids)
-        if len(digits) >= 3:
-            return (digits[0], digits[1], digits[2])
-        return None
+        """Extracts the first well-formed 3-digit draw from a sequence or string."""
+        triplets = self.decode_all_draw_digits(token_ids)
+        return triplets[0] if triplets else None
 
     def decode_all_draw_digits(self, token_ids: Any) -> List[Tuple[int, int, int]]:
-        """Extracts all non-overlapping 3-digit draw triplets from a sequence or string."""
-        digits = self._extract_digits_from_input(token_ids)
+        """Extracts draws from digit runs. Closed runs must be exactly three digits; malformed closed runs are skipped."""
         triplets: List[Tuple[int, int, int]] = []
-        for i in range(0, len(digits) - 2, 3):
-            triplets.append((digits[i], digits[i + 1], digits[i + 2]))
+        for run, is_open in self._extract_digit_runs(token_ids):
+            if is_open:
+                for i in range(0, len(run) - 2, 3):
+                    triplets.append((run[i], run[i + 1], run[i + 2]))
+            elif len(run) == 3:
+                triplets.append((run[0], run[1], run[2]))
         return triplets
 
     def decode_response(
@@ -540,15 +556,15 @@ class Pick3Tokenizer:
         """
         triplets = self.decode_all_draw_digits(token_ids)
         if not triplets:
-            raw_text = self.decode(token_ids, skip_special_tokens=True) if isinstance(token_ids, (list, tuple)) else str(token_ids)
+            message = "No valid 3-digit Pick 3 draw was found in the model output."
             return {
-                "primary": f"Prediction sequence: {raw_text}",
-                "primary_dash": f"Prediction sequence: {raw_text}",
+                "primary": message,
+                "primary_dash": message,
                 "alternatives": "No alternative candidates identified.",
-                "positional_summary": f"Decoded tokens: {raw_text}",
+                "positional_summary": message,
                 "box_permutations": "N/A",
                 "profile": "N/A",
-                "narrative": f"Prediction sequence: {raw_text}",
+                "narrative": message,
                 "draw": str(draw_type).capitalize() if draw_type else "Upcoming",
             }
         primary_digits = triplets[0]
