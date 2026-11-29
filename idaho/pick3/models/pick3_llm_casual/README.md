@@ -45,10 +45,10 @@ This model is not intended for financial, gambling, or lottery prediction decisi
 
 ## Evaluation
 
-- **Validation Cross-Entropy Loss**: 5.52 (perplexity about 250) after 3 epochs
-- **Per-epoch losses**: not recorded in the training log
+- **Validation Cross-Entropy Loss**: 2.37 (perplexity about 10.7) after 3 epochs
+- **Per-epoch validation loss**: 19.75 before training, 2.95 after epoch 1, 2.72 after epoch 2, 2.37 after epoch 3
 
-Both sample prompts (`How are you doing today ?` and `Let us go to the movies tonight .`) produced the same incoherent output. Treat this checkpoint as a starting point, not a working chatbot.
+The earlier 5.52 result came from a run that started from an all-zero base checkpoint and is superseded. Replies are still incoherent, so treat this checkpoint as a starting point, not a working chatbot.
 
 ## Quickstart
 

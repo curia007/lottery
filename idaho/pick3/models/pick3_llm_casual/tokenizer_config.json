@@ -73,6 +73,5 @@
   "pad_token": "<PAD>",
   "sep_token": "<SEP>",
   "tokenizer_class": "PreTrainedTokenizerFast",
-  "unk_token": "[UNK]",
-  "chat_template": "{{ '<BOS>' }}{% for message in messages %}{% set content = (message['content'] if message['content'] is not none else '') | trim %}{% if content %}{{ content ~ ' <SEP>' }}{% endif %}{% endfor %}"
+  "unk_token": "[UNK]"
 }
