@@ -249,6 +249,21 @@ class TestPick3LLM(unittest.TestCase):
         self.assertEqual(list(df["Num1"]), [1, 4])
         self.assertEqual(list(df["Num3"]), [3, 6])
 
+    def test_remove_exact_repeated_rows_keeps_first_occurrence(self):
+        from idaho.pick3.pick3_llm_ticket_model import remove_exact_repeated_rows
+
+        df = pd.DataFrame({
+            "Date": ["2026-01-01", "2026-01-01", "2026-01-02", "2026-01-01"],
+            "Draw": ["Day", "Day", "Day", "Night"],
+            "Num1": [1, 1, 1, 1],
+            "Num2": [2, 2, 2, 2],
+            "Num3": [3, 3, 3, 3],
+        })
+        result = remove_exact_repeated_rows(df)
+        self.assertEqual(len(result), 3)
+        self.assertEqual(list(result["Date"]), ["2026-01-01", "2026-01-02", "2026-01-01"])
+        self.assertEqual(list(result["Draw"]), ["Day", "Day", "Night"])
+
     def test_decode_hides_malformed_groups_when_no_valid_draw(self):
         raw_text = "3866. Night draw: 3865."
         resp = self.tokenizer.decode_response(raw_text, draw_type="Night")
@@ -841,6 +856,24 @@ class TestPick3LLM(unittest.TestCase):
         )
         self.assertIn("primary", result)
         self.assertIn("Pick 3", result["primary"])
+
+    def test_mask_repeated_ngrams_bans_repeated_continuation(self):
+        import mlx.core as mx
+        from idaho.pick3.pick3_llm_ticket_model import _mask_repeated_ngrams
+
+        logits = mx.zeros((10,))
+        tokens = [1, 2, 3, 1, 2]
+        masked = _mask_repeated_ngrams(logits, tokens, ngram_size=3)
+        self.assertLess(float(masked[3].item()), -1e8)
+        self.assertEqual(float(masked[4].item()), 0.0)
+
+    def test_mask_repeated_ngrams_disabled_leaves_logits_unchanged(self):
+        import mlx.core as mx
+        from idaho.pick3.pick3_llm_ticket_model import _mask_repeated_ngrams
+
+        logits = mx.zeros((10,))
+        masked = _mask_repeated_ngrams(logits, [1, 2, 3, 1, 2], ngram_size=0)
+        self.assertEqual(float(masked.sum().item()), 0.0)
 
 
 if __name__ == "__main__":

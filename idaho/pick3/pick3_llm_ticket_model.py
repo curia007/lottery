@@ -855,6 +855,26 @@ class TransformerBlock(nn.Module):
         return x
 
 
+def _mask_repeated_ngrams(step_logits: mx.array, tokens: Sequence[int], ngram_size: int) -> mx.array:
+    """Masks digit logits that would repeat an n-gram already present in `tokens`."""
+    if ngram_size <= 1 or len(tokens) < ngram_size - 1:
+        return step_logits
+
+    prefix = tuple(tokens[len(tokens) - (ngram_size - 1):])
+    banned = set()
+    for i in range(len(tokens) - ngram_size + 1):
+        window = tuple(tokens[i:i + ngram_size])
+        if window[:-1] == prefix:
+            banned.add(window[-1])
+
+    banned = [t for t in banned if 0 <= t < 10]
+    if not banned:
+        return step_logits
+
+    mask = mx.array([-1e9 if t in banned else 0.0 for t in range(10)])
+    return step_logits + mask
+
+
 class Pick3LLM(nn.Module):
     """
     Autoregressive Causal Language Model for Pick 3 Lottery Sequence Generation.
@@ -1193,6 +1213,7 @@ class Pick3LLM(nn.Module):
         frequency_penalty: float = 0.0,
         presence_penalty: float = 0.0,
         stop: Optional[List[int]] = None,
+        no_repeat_ngram_size: int = 0,
     ) -> str:
         """
         Generates and decodes the model response directly into localized natural language text.
@@ -1229,6 +1250,8 @@ class Pick3LLM(nn.Module):
                 pres_penalties = mx.array([1.0 if token_counts.get(int(t), 0) > 0 else 0.0 for t in range(10)])
                 step_logits = step_logits - frequency_penalty * freq_penalties - presence_penalty * pres_penalties
 
+            step_logits = _mask_repeated_ngrams(step_logits, curr_input, no_repeat_ngram_size)
+
             if temperature <= 0.01:
                 next_tok = int(mx.argmax(step_logits, axis=-1).item())
             else:
@@ -1263,6 +1286,7 @@ class Pick3LLM(nn.Module):
         frequency_penalty: float = 0.0,
         presence_penalty: float = 0.0,
         stop: Optional[List[int]] = None,
+        no_repeat_ngram_size: int = 0,
     ) -> Dict[str, str]:
         """Generates localized prediction dictionary with primary, alternatives, and permutations.
         
@@ -1295,6 +1319,8 @@ class Pick3LLM(nn.Module):
                 freq_penalties = mx.array([float(token_counts.get(int(t), 0)) for t in range(10)])
                 pres_penalties = mx.array([1.0 if token_counts.get(int(t), 0) > 0 else 0.0 for t in range(10)])
                 step_logits = step_logits - frequency_penalty * freq_penalties - presence_penalty * pres_penalties
+
+            step_logits = _mask_repeated_ngrams(step_logits, curr_input, no_repeat_ngram_size)
 
             if temperature <= 0.01:
                 next_tok = int(mx.argmax(step_logits, axis=-1).item())
@@ -1439,6 +1465,27 @@ class OMLXPick3Client:
         self.presence_penalty = presence_penalty
         self.stop_sequences = stop_sequences if stop_sequences is not None else ["<EOS>", "[EOS]", "<SEP>"]
 
+    def fit_messages_to_budget(
+        self,
+        messages: List[Dict[str, str]],
+        max_tokens: int,
+    ) -> List[Dict[str, str]]:
+        """Drops the oldest non-system messages until the estimated token count fits.
+
+        System messages are always kept. The newest non-system message is never
+        dropped, even if it alone exceeds the budget.
+        """
+        def total_tokens(msgs: List[Dict[str, str]]) -> int:
+            return sum(self.tokenizer.count_tokens(m.get("content", "")) for m in msgs)
+
+        kept = list(messages)
+        while total_tokens(kept) > max_tokens:
+            non_system = [i for i, m in enumerate(kept) if m.get("role") != "system"]
+            if len(non_system) <= 1:
+                break
+            del kept[non_system[0]]
+        return kept
+
     def sliding_window_messages(
         self,
         messages: List[Dict[str, str]],
@@ -1581,7 +1628,8 @@ class OMLXPick3Client:
 
         # If an existing messages list is provided, apply the sliding window
         if messages:
-            return self.sliding_window_messages(messages, max_history)
+            windowed = self.sliding_window_messages(messages, max_history)
+            return self.fit_messages_to_budget(windowed, budget)
 
         # Otherwise, build a new single-turn prompt
         # Truncate structured records if provided
@@ -1882,6 +1930,12 @@ def load_pick3_history(csv_path: Union[str, Path]) -> pd.DataFrame:
     df["Draw_Order"] = df["Draw"].apply(lambda d: 0 if d == "Day" else 1)
     df = df.sort_values(by=["Date", "Draw_Order"], ascending=[True, True]).reset_index(drop=True)
     return df
+
+
+def remove_exact_repeated_rows(df: pd.DataFrame) -> pd.DataFrame:
+    """Removes rows that exactly match an earlier row in every column."""
+    mask = df.duplicated(keep="first")
+    return df.loc[~mask].reset_index(drop=True)
 
 
 def build_training_sequences(
@@ -2455,9 +2509,12 @@ def main():
     df = load_pick3_history(args.csv)
     print(f"  Loaded {len(df)} total draws from history.")
 
+    train_df = remove_exact_repeated_rows(df)
+    print(f"  Removed {len(df) - len(train_df)} exact repeated rows from training data.")
+
     tokenizer = Pick3Tokenizer()
     inputs, targets = build_training_sequences(
-        df=df,
+        df=train_df,
         tokenizer=tokenizer,
         history_window=args.window,
         max_seq_len=local_model.config.max_seq_len,
