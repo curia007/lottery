@@ -1,0 +1,22 @@
+{
+  "winner": "uniform",
+  "best_trained": "forest",
+  "validation": {
+    "uniform": 0.34883209584303204,
+    "linear": 2.257129192352295,
+    "forest": 0.35082964985744014,
+    "mlx": 0.3682997524738312
+  },
+  "test_selected": 0.34883209584303204,
+  "test_uniform": 0.34883209584303204,
+  "input": 601,
+  "output": 45,
+  "dataset_sha256": "55277383d6f9fb8a43eb24d79610fbefa30f0805f154413cd20f9d7ded67723b",
+  "counts": [
+    1680,
+    360,
+    360
+  ],
+  "last_date": "2026-12-05",
+  "skip_mlx": false
+}
