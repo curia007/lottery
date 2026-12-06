@@ -1,0 +1,281 @@
+{
+  "definition": "walk-forward: score then observe; selection uses validation only",
+  "segments": {
+    "pick3:Day": {
+      "selected_on_validation": "uniform",
+      "training_end": "2021-11-11",
+      "validation_end": "2024-05-20",
+      "valid": {
+        "frequency": {
+          "digit_log_loss": 2.3273345692840715,
+          "digit_accuracy": 0.09684439608269858,
+          "exact_top1_hits": 0,
+          "draws": 919
+        },
+        "hot": {
+          "digit_log_loss": 2.369560089408763,
+          "digit_accuracy": 0.1004715270221255,
+          "exact_top1_hits": 0,
+          "draws": 919
+        },
+        "cold": {
+          "digit_log_loss": 2.3675629767623305,
+          "digit_accuracy": 0.09756982227058397,
+          "exact_top1_hits": 1,
+          "draws": 919
+        },
+        "mixed": {
+          "digit_log_loss": 2.310081774856194,
+          "digit_accuracy": 0.09829524845846935,
+          "exact_top1_hits": 1,
+          "draws": 919
+        },
+        "uniform": {
+          "digit_log_loss": 2.302585092994068,
+          "digit_accuracy": 0.09720710917664127,
+          "exact_top1_hits": 3,
+          "draws": 919
+        }
+      },
+      "test": {
+        "frequency": {
+          "digit_log_loss": 2.3134379469583166,
+          "digit_accuracy": 0.10845121508886471,
+          "exact_top1_hits": 2,
+          "draws": 919
+        },
+        "hot": {
+          "digit_log_loss": 2.363739413021327,
+          "digit_accuracy": 0.10264780558578164,
+          "exact_top1_hits": 0,
+          "draws": 919
+        },
+        "cold": {
+          "digit_log_loss": 2.3732502496346117,
+          "digit_accuracy": 0.09902067464635474,
+          "exact_top1_hits": 1,
+          "draws": 919
+        },
+        "mixed": {
+          "digit_log_loss": 2.3067602401959473,
+          "digit_accuracy": 0.10192237939789626,
+          "exact_top1_hits": 3,
+          "draws": 919
+        },
+        "uniform": {
+          "digit_log_loss": 2.302585092994068,
+          "digit_accuracy": 0.10700036271309395,
+          "exact_top1_hits": 3,
+          "draws": 919
+        }
+      }
+    },
+    "pick3:Night": {
+      "selected_on_validation": "uniform",
+      "training_end": "2019-06-10",
+      "validation_end": "2023-03-05",
+      "valid": {
+        "frequency": {
+          "digit_log_loss": 2.349741634769269,
+          "digit_accuracy": 0.10662753729518219,
+          "exact_top1_hits": 0,
+          "draws": 1363
+        },
+        "hot": {
+          "digit_log_loss": 2.3710885526965173,
+          "digit_accuracy": 0.08950843727072634,
+          "exact_top1_hits": 3,
+          "draws": 1363
+        },
+        "cold": {
+          "digit_log_loss": 2.359717509137065,
+          "digit_accuracy": 0.10589386157984837,
+          "exact_top1_hits": 1,
+          "draws": 1363
+        },
+        "mixed": {
+          "digit_log_loss": 2.3108459751475703,
+          "digit_accuracy": 0.10516018586451455,
+          "exact_top1_hits": 1,
+          "draws": 1363
+        },
+        "uniform": {
+          "digit_log_loss": 2.30258509299407,
+          "digit_accuracy": 0.10760577158229397,
+          "exact_top1_hits": 1,
+          "draws": 1363
+        }
+      },
+      "test": {
+        "frequency": {
+          "digit_log_loss": 2.3278404457543007,
+          "digit_accuracy": 0.10222548300317927,
+          "exact_top1_hits": 0,
+          "draws": 1363
+        },
+        "hot": {
+          "digit_log_loss": 2.366577682863356,
+          "digit_accuracy": 0.10442651014918072,
+          "exact_top1_hits": 4,
+          "draws": 1363
+        },
+        "cold": {
+          "digit_log_loss": 2.3626413902961616,
+          "digit_accuracy": 0.10026901442895574,
+          "exact_top1_hits": 0,
+          "draws": 1363
+        },
+        "mixed": {
+          "digit_log_loss": 2.3085616744458024,
+          "digit_accuracy": 0.10100269014428956,
+          "exact_top1_hits": 0,
+          "draws": 1363
+        },
+        "uniform": {
+          "digit_log_loss": 2.30258509299407,
+          "digit_accuracy": 0.10491562729273661,
+          "exact_top1_hits": 1,
+          "draws": 1363
+        }
+      }
+    },
+    "pick4:Day": {
+      "selected_on_validation": "uniform",
+      "training_end": "2025-02-20",
+      "validation_end": "2026-01-08",
+      "valid": {
+        "frequency": {
+          "digit_log_loss": 2.3079817516145633,
+          "digit_accuracy": 0.09161490683229814,
+          "exact_top1_hits": 0,
+          "draws": 322
+        },
+        "hot": {
+          "digit_log_loss": 2.376200834339003,
+          "digit_accuracy": 0.11024844720496894,
+          "exact_top1_hits": 0,
+          "draws": 322
+        },
+        "cold": {
+          "digit_log_loss": 2.382411045763349,
+          "digit_accuracy": 0.10559006211180125,
+          "exact_top1_hits": 0,
+          "draws": 322
+        },
+        "mixed": {
+          "digit_log_loss": 2.3050967147570622,
+          "digit_accuracy": 0.10869565217391304,
+          "exact_top1_hits": 0,
+          "draws": 322
+        },
+        "uniform": {
+          "digit_log_loss": 2.3025850929940384,
+          "digit_accuracy": 0.10403726708074534,
+          "exact_top1_hits": 1,
+          "draws": 322
+        }
+      },
+      "test": {
+        "frequency": {
+          "digit_log_loss": 2.305546943041919,
+          "digit_accuracy": 0.09083850931677019,
+          "exact_top1_hits": 0,
+          "draws": 322
+        },
+        "hot": {
+          "digit_log_loss": 2.3625395782475547,
+          "digit_accuracy": 0.11180124223602485,
+          "exact_top1_hits": 0,
+          "draws": 322
+        },
+        "cold": {
+          "digit_log_loss": 2.3725402856586593,
+          "digit_accuracy": 0.09472049689440994,
+          "exact_top1_hits": 0,
+          "draws": 322
+        },
+        "mixed": {
+          "digit_log_loss": 2.303826943821149,
+          "digit_accuracy": 0.09316770186335403,
+          "exact_top1_hits": 0,
+          "draws": 322
+        },
+        "uniform": {
+          "digit_log_loss": 2.3025850929940384,
+          "digit_accuracy": 0.10714285714285714,
+          "exact_top1_hits": 0,
+          "draws": 322
+        }
+      }
+    },
+    "pick4:Night": {
+      "selected_on_validation": "uniform",
+      "training_end": "2025-02-21",
+      "validation_end": "2026-01-09",
+      "valid": {
+        "frequency": {
+          "digit_log_loss": 2.3074462058363987,
+          "digit_accuracy": 0.09472049689440994,
+          "exact_top1_hits": 0,
+          "draws": 322
+        },
+        "hot": {
+          "digit_log_loss": 2.360994956186544,
+          "digit_accuracy": 0.09161490683229814,
+          "exact_top1_hits": 0,
+          "draws": 322
+        },
+        "cold": {
+          "digit_log_loss": 2.3595836853041425,
+          "digit_accuracy": 0.09937888198757763,
+          "exact_top1_hits": 0,
+          "draws": 322
+        },
+        "mixed": {
+          "digit_log_loss": 2.30561236593544,
+          "digit_accuracy": 0.09316770186335403,
+          "exact_top1_hits": 0,
+          "draws": 322
+        },
+        "uniform": {
+          "digit_log_loss": 2.3025850929940384,
+          "digit_accuracy": 0.10947204968944099,
+          "exact_top1_hits": 0,
+          "draws": 322
+        }
+      },
+      "test": {
+        "frequency": {
+          "digit_log_loss": 2.3043258082231515,
+          "digit_accuracy": 0.10526315789473684,
+          "exact_top1_hits": 0,
+          "draws": 323
+        },
+        "hot": {
+          "digit_log_loss": 2.3525736458069977,
+          "digit_accuracy": 0.1130030959752322,
+          "exact_top1_hits": 0,
+          "draws": 323
+        },
+        "cold": {
+          "digit_log_loss": 2.3947331399062266,
+          "digit_accuracy": 0.09674922600619196,
+          "exact_top1_hits": 0,
+          "draws": 323
+        },
+        "mixed": {
+          "digit_log_loss": 2.304805735776739,
+          "digit_accuracy": 0.09752321981424149,
+          "exact_top1_hits": 0,
+          "draws": 323
+        },
+        "uniform": {
+          "digit_log_loss": 2.3025850929940384,
+          "digit_accuracy": 0.11145510835913312,
+          "exact_top1_hits": 0,
+          "draws": 323
+        }
+      }
+    }
+  }
+}

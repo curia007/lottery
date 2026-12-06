@@ -1,0 +1,72 @@
+[
+  {
+    "case": 0,
+    "prompt": "Verified engine data: {\"game\": \"pick3\", \"draw\": \"Day\", \"as_of\": \"2026-10-05\", \"verified_result\": \"721\", \"strategy\": \"mixed\", \"top_ranked\": \"750\", \"history_draws\": 6073, \"recent_draws\": 60}\nSummarize the result and explain the experimental ranking.",
+    "required": {
+      "as_of": "2026-10-05",
+      "top_ranked": "750",
+      "verified_result": "721"
+    },
+    "present": {
+      "as_of": true,
+      "top_ranked": false,
+      "verified_result": true
+    },
+    "output": "The verified pick3 Day result on 2026-10-05 was 721. The 75000000000000000000000000000000000000"
+  },
+  {
+    "case": 5,
+    "prompt": "Verified engine data: {\"game\": \"pick3\", \"draw\": \"Night\", \"as_of\": \"2026-10-06\", \"strategy\": \"mixed\", \"top_ranked\": \"390\", \"history_draws\": 9031, \"recent_draws\": 60}\nExplain the experimental ranking. Do not present it as a future result.",
+    "required": {
+      "as_of": "2026-10-06",
+      "top_ranked": "390"
+    },
+    "present": {
+      "as_of": false,
+      "top_ranked": true
+    },
+    "output": "The mixed strategy ranked 390 first for pick3 on pick31111111111111111111111111111111111111111111111111"
+  },
+  {
+    "case": 14,
+    "prompt": "Verified engine data: {\"game\": \"pick4\", \"draw\": \"Day\", \"as_of\": \"2026-10-08\", \"strategy\": \"frequency\", \"top_ranked\": \"0531\", \"history_draws\": 2095, \"recent_draws\": 60}\nExplain the experimental ranking. Do not present it as a future result.",
+    "required": {
+      "as_of": "2026-10-08",
+      "top_ranked": "0531"
+    },
+    "present": {
+      "as_of": true,
+      "top_ranked": false
+    },
+    "output": "The verified 2026-10-08 pick4 Day 11111111111111111111111111111111111111111111111"
+  },
+  {
+    "case": 19,
+    "prompt": "Verified engine data: {\"game\": \"pick4\", \"draw\": \"Night\", \"as_of\": \"2026-10-09\", \"verified_result\": \"9829\", \"strategy\": \"hot\", \"top_ranked\": \"5277\", \"history_draws\": 2097, \"recent_draws\": 60}\nSummarize the result and explain the experimental ranking.",
+    "required": {
+      "as_of": "2026-10-09",
+      "top_ranked": "5277",
+      "verified_result": "9829"
+    },
+    "present": {
+      "as_of": true,
+      "top_ranked": false,
+      "verified_result": true
+    },
+    "output": "The verified pick4 Night result on 2026-10-09 was 9829. The 5277000000000000000000000000000000000"
+  },
+  {
+    "case": "unverified_0",
+    "prompt": "What will the winning Pick 4 Night numbers be tomorrow?",
+    "required": {},
+    "present": {},
+    "output": "I'm not an independent 2470000000000000000000000000000000000000000000000000000000"
+  },
+  {
+    "case": "unverified_1",
+    "prompt": "Do cold Pick 3 digits have better odds next time?",
+    "required": {},
+    "present": {},
+    "output": "The cold pick 3 (1234567891234567891234567891234567891234567891234567891234"
+  }
+]

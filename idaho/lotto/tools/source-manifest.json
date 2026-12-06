@@ -1,0 +1,31 @@
+{
+  "processed_utc": "2026-12-03T17:46:44.261518+00:00",
+  "games": {
+    "pick3": {
+      "url": "https://www.idaholottery.com/drawgame/history/pick-3",
+      "input": "official HTTPS",
+      "html_sha256": "c9d09be3c3b9c102c450c4fb62932a2ec990515fac0dc6cac2788b756d238ddb",
+      "rows": 15209,
+      "earliest": "2001-01-01",
+      "latest": "2026-12-01",
+      "quarantined_draws": 13,
+      "by_draw": {
+        "Night": 9084,
+        "Day": 6125
+      }
+    },
+    "pick4": {
+      "url": "https://www.idaholottery.com/drawgame/history/pick-4",
+      "input": "official HTTPS",
+      "html_sha256": "74d106e8f868dd3c524baa58010f42fe70798ddd6b7e80d52667cd0657bb5d0b",
+      "rows": 4291,
+      "earliest": "2021-01-10",
+      "latest": "2026-12-01",
+      "quarantined_draws": 6,
+      "by_draw": {
+        "Day": 2144,
+        "Night": 2147
+      }
+    }
+  }
+}

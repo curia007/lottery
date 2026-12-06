@@ -1,0 +1,14 @@
+{
+  "updates": 32,
+  "seed": 42,
+  "learning_rate": 0.00015,
+  "adapter_tensors": 56,
+  "adapter_sha256": "187c4d85d6fa855c10835af9d3aaf2d542a470a1255a1107209d7b951b6f0b7c",
+  "validation_before": 2.78,
+  "validation_late": 0.057,
+  "held_out_required_fields_all_present": {
+    "cases": 4,
+    "matched": 0
+  },
+  "open_ended_generation_smoke_checks": 2
+}

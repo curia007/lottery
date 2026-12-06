@@ -1,0 +1,18 @@
+{
+  "data": "data/training_data.csv",
+  "features": ["feature_a", "feature_b", "feature_c", "feature_d"],
+  "targets": ["target_value"],
+  "task": "regression",
+  "sort_by": null,
+  "sort_datetime": true,
+  "train_fraction": 0.70,
+  "validation_fraction": 0.15,
+  "hidden_layers": [128, 64],
+  "epochs": 150,
+  "batch_size": 64,
+  "learning_rate": 0.001,
+  "early_stopping_patience": 20,
+  "min_delta": 0.000001,
+  "seed": 42,
+  "model_dir": "models/example_model"
+}

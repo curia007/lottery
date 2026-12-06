@@ -1,0 +1,7 @@
+{
+  "status": "passed_load_and_generate",
+  "prompt": "Verified Pick 4 Day digits: 0082. Repeat the verified digits only.",
+  "output": "1220.",
+  "matches_verified_digits": false,
+  "weights_runtime": "CPU float32 after dequantization"
+}
