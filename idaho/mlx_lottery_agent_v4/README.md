@@ -44,8 +44,8 @@ Then `python main.py chat --llm`. Alternatively set `LLM_URL` to your oMLX OpenA
 
 ```sh
 python training/prepare.py
-python -m mlx_lm.lora --model mlx-community/Qwen3-4B-4bit --train --data training/chat_data --adapter-path models/chat_adapters --iters 200
-python -m mlx_lm.fuse --model mlx-community/Qwen3-4B-4bit --adapter-path models/chat_adapters --save-path models/chat_export
+python -m python -m mlx_lm lora --model mlx-community/Qwen3-4B-4bit --train --data training/chat_data --adapter-path models/chat_adapters --iters 200
+python -m mlx_lm fuse --model mlx-community/Qwen3-4B-4bit --adapter-path models/chat_adapters --save-path models/chat_export
 hf upload YOUR_ACCOUNT/lottery-chat models/chat_export .
 ```
 
