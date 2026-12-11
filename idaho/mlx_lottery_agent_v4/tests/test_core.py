@@ -22,6 +22,16 @@ def test_grammar():
  q=grammar('Gimme five box picks for pick three tonight');assert q['count']==5 and q['mode']=='any' and q['draw']=='Night'
  assert grammar('give me two more',q)['game']=='pick3'
  assert grammar('show Mega Millions statistics')['action']=='statistics'
+def test_draw_only_follow_up_inherits_action():
+    day = grammar('Show the latest Pick 3 Day result')
+    night = grammar('What about Night?', day)
+    assert night == dict(day, draw='Night')
+    assert grammar('Show Night statistics', day)['action'] == 'statistics'
+    with pytest.raises(ValueError, match='Ask for tickets'):
+        grammar('What about Night?')
+    with pytest.raises(ValueError, match='Ask for tickets'):
+        grammar('I was out last night', day)
+
 def test_features():
  import datetime as dt
  rows=[dict(date=str(dt.date(2025,1,1)+dt.timedelta(days=i)),draw='Day',num1=i%10,num2=2,num3=3) for i in range(90)]

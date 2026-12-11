@@ -19,6 +19,9 @@ def grammar(text,previous=None):
  d='Day' if day else 'Night' if night else previous.get('draw') if g==previous.get('game') else None
  words=dict(zip('one two three four five six seven eight nine ten couple'.split(),[1,2,3,4,5,6,7,8,9,10,2])); match=re.search(r'\b(\d+|'+ '|'.join(words)+r')\s+(?:(?:hot|cold|mixed|box|straight|exact|any order)\s+)*(?:tickets?|picks?|plays?|more)\b',t); count=(int(match[1]) if match[1].isdigit() else words[match[1]]) if match else previous.get('count',5)
  action='evaluation' if re.search(r'\b(evaluation|performance|best model)\b',t) else 'latest' if re.search(r'\b(latest|last result|last drawing|winning numbers)\b',t) else 'statistics' if re.search(r'\b(statistics|frequency|hottest|coldest|overdue|gaps)\b',t) else 'predict' if re.search(r'\b(tickets?|picks?|plays?|predict|more|same)\b',t) else None
+ if not action and g == previous.get('game') and g in ('pick3', 'pick4'):
+  if re.fullmatch(r'\s*(?:(?:what|how) about |and )?(?:day|midday|noon|afternoon|night|tonight|evening)[?!.]?\s*', t):
+   action = previous.get('action')
  if not action:raise ValueError('Ask for tickets, statistics, latest results, or evaluation.')
  return validate(dict(game=g,draw=d,action=action,count=count,mode='any' if re.search(r'\b(box|any order)\b',t) else 'exact' if re.search(r'\b(straight|exact)\b',t) else previous.get('mode','exact'),strategy=next((s for s in ('hot','cold','mixed') if re.search(r'\b'+s+r'\b',t)),previous.get('strategy','model'))))
 def llm_parse(text,previous=None):

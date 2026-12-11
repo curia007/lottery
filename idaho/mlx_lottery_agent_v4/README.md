@@ -64,6 +64,8 @@ npm run dev
 
 Open the local URL printed by Vite. API implements nonstreaming `/v1/chat/completions`, `/v1/models`, `/health`; it is a subset of OpenAI compatibility, not a full implementation. No authentication; bind to localhost only. UI dependencies and browser operation are not tested here.
 
+In grammar mode, a draw-only follow-up such as “What about Night?” reuses the game and action from the earlier Pick 3 or Pick 4 request.
+
 ## Generic CSV engine (retained V3)
 
 `python train.py --config config.json` and `python predict.py --config config.json --input data/training_data.csv --output predictions.csv`. See config.json and generic_engine.py for numeric feature/target options. This is the original V3 implementation, not newly runtime-tested.
