@@ -14,6 +14,7 @@ class Request(BaseModel):
 def health():return {'status':'ok'}
 @app.get('/v1/models')
 def models():return {'object':'list','data':[{'id':'lottery-agent-v4','object':'model','owned_by':'local'}]}
+@app.post('/chat')
 @app.post('/v1/chat/completions')
 def complete(r:Request):
  if r.stream:raise HTTPException(400,'Streaming not supported')
